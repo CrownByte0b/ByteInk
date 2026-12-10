@@ -273,10 +273,14 @@ jobs:
           if-no-files-found: error
       # Every Gradle job restores the Gradle User Home entry for its runner OS, architecture and
       # build files, or else the newest entry for the same OS and architecture. Only a jvm-* job
-      # saves one: its build resolves nearly every dependency the other jobs need. It saves only
-      # after it passes, on the default branch, and from one runtime. A job that starts from a
-      # partial entry downloads the rest from Maven Central, and Central throttles heavy traffic
-      # from shared runner addresses with 429 Too Many Requests. setup-gradle's basic cache let the
+      # saves that entry: its build resolves nearly every dependency the other jobs need. It saves only
+      # after it passes, on the default branch, and from one runtime. The wasm job saves its own
+      # wasm-gradle-home-* entry under the same rules; it and the publish job, which both build with
+      # -PbyteinkWasm=true, restore that first. The jvm-* entry lacks the Kotlin/Wasm, Compose/Wasm
+      # and Wasm consumer-fixture dependencies, which those two jobs would otherwise download from
+      # Central on every run. A job that starts from a partial entry downloads the rest from Maven
+      # Central, and Central throttles heavy traffic from shared runner addresses with 429 Too Many
+      # Requests; a cold start of the whole pipeline does too. setup-gradle's basic cache let the
       # first job to finish save the one shared entry: that was native-pin's handful of
       # dependencies, saved even after its build failed.
       - name: Stop Gradle daemons before saving the cache

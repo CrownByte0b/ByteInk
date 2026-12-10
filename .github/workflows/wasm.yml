@@ -54,16 +54,20 @@ jobs:
         with:
           cache-provider: basic
           cache-disabled: true
-      # The Gradle User Home that a successful jvm-* job on the default branch last saved for this
-      # runner OS and architecture; why only those save it is explained at the end of jvm-linux.yml.
+      # This job's own Gradle User Home entry, or else the one the jvm-* jobs save for this runner OS
+      # and architecture. The Kotlin/Wasm and Compose/Wasm dependencies are not in theirs; see the
+      # end of jvm-linux.yml.
       - name: Restore Gradle User Home
+        id: gradle-home
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-home-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
-          restore-keys: gradle-home-${{ runner.os }}-${{ runner.arch }}-
+          key: wasm-gradle-home-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+          restore-keys: |
+            wasm-gradle-home-${{ runner.os }}-${{ runner.arch }}-
+            gradle-home-${{ runner.os }}-${{ runner.arch }}-
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.14'
@@ -173,3 +177,15 @@ jobs:
             build/repo/com/vivenotes/byteink/byteink-model*/
             build/repo/com/vivenotes/byteink/byteink-compose-wasm*/
           if-no-files-found: error
+      # Saved only after a passing build on the default branch; see the end of jvm-linux.yml.
+      - name: Stop Gradle daemons before saving the cache
+        if: success() && steps.gradle-home.outputs.cache-hit != 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        run: ./gradlew --stop
+      - name: Save Gradle User Home
+        if: success() && steps.gradle-home.outputs.cache-hit != 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-home.outputs.cache-primary-key }}
