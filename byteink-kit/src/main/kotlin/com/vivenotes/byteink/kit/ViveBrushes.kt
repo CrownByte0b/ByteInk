@@ -41,8 +41,14 @@ public object ViveBrushes {
     /** The level a calligraphy id with an unreadable level falls back to: the Android pen's default. */
     public const val DEFAULT_CALLIGRAPHY_PRESSURE: Int = 3
 
-    /** Stabilization levels run from 0, the raw samples, to this. */
-    public const val MAX_STABILIZATION: Int = 5
+    /**
+     * The highest stored stabilization level, from 0 for the raw samples. It is not the strongest:
+     * level 6 is the lightest window. [STABILIZATION_STEPS] gives the order from light to heavy.
+     */
+    public const val MAX_STABILIZATION: Int = InkBrushCatalog.MAX_STABILIZATION
+
+    /** Stored stabilization levels from lightest to heaviest: [InkBrushCatalog.STABILIZATION_STEPS]. */
+    public val STABILIZATION_STEPS: List<Int> = InkBrushCatalog.STABILIZATION_STEPS
 
     /** The stock brush version every row records: pinned, never "latest". */
     public const val BRUSH_VERSION: Int = 1
@@ -75,7 +81,8 @@ public object ViveBrushes {
      * Level 0 is passthrough. Levels 1 to 5 are windows of 20, 40, 60, 90 and 120 ms at the stock
      * 180 Hz; the effect saturates past about 140 ms, so 120 ms is the top of the range. Level 1 is
      * the library's default model, which every stroke drawn before stabilization existed was already
-     * getting.
+     * getting. Level 6 is a 5 ms window, lighter than level 1. It came later and so takes the next
+     * number, because a stored level's meaning never changes.
      */
     public fun inputModelFor(stabilization: Int): BrushFamily.InputModel =
         InkBrushCatalog.windowMillis(stabilization).let { window ->

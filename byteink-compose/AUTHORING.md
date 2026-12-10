@@ -295,7 +295,7 @@ repository; the callback runs on the UI thread. Existing stored rows are not rew
 Create a highlighter tool with
 `ViveInkTool(ViveBrushes.HIGHLIGHTER, colorArgb = 0x80ffe000.toInt(), sizeDp = 18f)`.
 Highlighters use DISCARD self overlap, store stabilization 0 and never follow theme colour.
-Calligraphy ids come from `ViveBrushes.calligraphy(0..5)`; stabilization levels are 0..5.
+Calligraphy ids come from `ViveBrushes.calligraphy(0..5)`; stabilization levels are 0..6, where 6 is a 5 ms window, lighter than 1 (`ViveBrushes.STABILIZATION_STEPS` gives the light-to-heavy order).
 `ViveInkTool.complete` rejects a stroke drawn with another tool's brush, preventing inconsistent
 brush metadata in stored rows. Size and input coordinates are in the same page units.
 

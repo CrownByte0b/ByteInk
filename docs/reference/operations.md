@@ -176,7 +176,7 @@ public data class PageStroke( val id: String, val stroke: Stroke, val offsetX: F
 | `scaleY` | `Float` | `1f` | Vertical scale multiplier; 1 leaves that axis unchanged. |
 | `brushFamily` | `String` | `ViveBrushes.PRESSURE_PEN` | Stored family ID, preserved independently of fallback rendering. |
 | `brushVersion` | `Int` | `ViveBrushes.BRUSH_VERSION` | Stored brush-definition version; current writes use 1. |
-| `stabilization` | `Int` | `0` | Input-model level 0–5; tool constructors validate, catalog lookup clamps. |
+| `stabilization` | `Int` | `0` | Input-model level 0–6 (6 is the lightest window; see STABILIZATION_STEPS for display order); tool constructors validate, catalog lookup clamps. |
 | `colorFollowsTheme` | `Boolean?` | `null` | true follows automatic ink; false fixes color; null enables legacy black/white detection. |
 | `groupId` | `String?` | `null` | Optional logical group ID; grouped ink selects together. |
 | `projection` | `Int` | `newProjection()` | Process-local piece number; preserve with copy, never store as a database identifier. |

@@ -40,7 +40,7 @@ class ViveInkToolTest {
     fun finishedStrokeKeepsCatalogMetadataAndProducesReadableRows() {
         val families = listOf(ViveBrushes.MARKER, ViveBrushes.PRESSURE_PEN, ViveBrushes.DASHED_LINE) +
             (0..5).map(ViveBrushes::calligraphy)
-        for (family in families) for (level in 0..5) {
+        for (family in families) for (level in 0..ViveBrushes.MAX_STABILIZATION) {
             val tool = ViveInkTool(family, level, 0xff182f51.toInt(), 8f, true)
             val stroke = stroke(tool)
             val result = tool.complete(stroke, "new", "page", 7, 123L, "group")
@@ -74,7 +74,8 @@ class ViveInkToolTest {
             ViveInkTool(colorArgb = 0xffff0000.toInt()).complete(stroke(tool), "s", "p", 0, 0)
         }
         assertFailsWith<IllegalArgumentException> { ViveInkTool("unknown") }
-        assertFailsWith<IllegalArgumentException> { ViveInkTool(stabilization = 6) }
+        assertFailsWith<IllegalArgumentException> { ViveInkTool(stabilization = 7) }
+        assertFailsWith<IllegalArgumentException> { ViveInkTool(stabilization = -1) }
     }
 
     private fun stroke(tool: ViveInkTool): Stroke = Stroke(tool.brush, MutableStrokeInputBatch().apply {

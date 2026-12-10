@@ -46,7 +46,7 @@ The ViveNotes desktop app now implements Normal partial-erase interaction, previ
 
 | ByteInk         | AndroidX Ink    | Native engine (`google/ink`) |
 | --------------- | --------------- | ---------------------------- |
-| `0.2.1`         | `1.1.0-alpha06` | `96e50239e1c8`               |
+| `0.2.2`         | `1.1.0-alpha06` | `96e50239e1c8`               |
 | `0.1.0-alpha.1` | `1.1.0-alpha06` | `96e50239e1c8`               |
 
 ### Why not just use AndroidX Ink's KMP artifacts?

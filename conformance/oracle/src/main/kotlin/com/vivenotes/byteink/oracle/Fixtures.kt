@@ -90,7 +90,11 @@ object ViveFamilies {
             else -> Families.named("pressure-pen")
         }
         if (id == "highlighter") return family
-        val level = stabilization.coerceIn(0, 5)
-        return family.copy(inputModel = Families.inputModels[level].second)
+        // Level 6, a 5 ms window, came after 1–5 and is not one of the oracle's stabilized cases.
+        val model = when (val level = stabilization.coerceIn(0, 6)) {
+            6 -> BrushFamily.InputModel.SlidingWindowModel(5L, 180)
+            else -> Families.inputModels[level].second
+        }
+        return family.copy(inputModel = model)
     }
 }

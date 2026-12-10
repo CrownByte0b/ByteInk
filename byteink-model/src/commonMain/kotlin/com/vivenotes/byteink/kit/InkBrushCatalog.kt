@@ -9,7 +9,17 @@ public object InkBrushCatalog {
     public const val BRUSH_VERSION: Int = 1
     public const val EPSILON: Float = 0.25f
     public const val MAX_CALLIGRAPHY_PRESSURE: Int = 5
-    public const val MAX_STABILIZATION: Int = 5
+    /** The highest stored stabilization level. It is not the strongest — see [STABILIZATION_STEPS]. */
+    public const val MAX_STABILIZATION: Int = 6
+
+    /**
+     * Stored stabilization levels in the order a picker offers them, lightest first.
+     *
+     * Level 6 (a 5 ms window) is lighter than level 1 (20 ms) but was added after levels 1–5 had
+     * been stored on strokes. A level's meaning cannot change, so it took the next free number.
+     * Pickers show a position in this list and store the level.
+     */
+    public val STABILIZATION_STEPS: List<Int> = listOf(0, 6, 1, 2, 3, 4, 5)
     private const val CALLIGRAPHY_PREFIX = "calligraphy-v1-p"
 
     public fun calligraphy(pressure: Int): String = CALLIGRAPHY_PREFIX + pressure.coerceIn(0, 5)
@@ -20,9 +30,13 @@ public object InkBrushCatalog {
         else -> calligraphy(pressure)
     }
 
-    /** Zero means passthrough; positive values are sliding windows at 180 Hz. */
-    public fun windowMillis(stabilization: Int): Int = when (stabilization.coerceIn(0, 5)) {
-        0 -> 0; 1 -> 20; 2 -> 40; 3 -> 60; 4 -> 90; else -> 120
+    /**
+     * Zero means passthrough; positive values are sliding windows at 180 Hz. Levels 1–5 are 20, 40,
+     * 60, 90 and 120 ms, and level 6 is 5 ms. ByteInk 0.2.1 and older clamp level 6 to 5, so they
+     * draw it at 120 ms.
+     */
+    public fun windowMillis(stabilization: Int): Int = when (stabilization.coerceIn(0, MAX_STABILIZATION)) {
+        0 -> 0; 6 -> 5; 1 -> 20; 2 -> 40; 3 -> 60; 4 -> 90; else -> 120
     }
 
     public fun describe(familyId: String, stabilization: Int): InkFamilyDefinition {

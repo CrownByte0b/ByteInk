@@ -23,7 +23,7 @@ public data class StoredInkStroke( val id: String, val pageId: String, val seq: 
 | `colorArgb` | `Int` | `Required` | 32-bit ARGB including alpha; nullable drawing overrides use the brush color when null. |
 | `colorFollowsTheme` | `Boolean?` | `Required` | true follows automatic ink; false fixes color; null enables legacy black/white detection. |
 | `epsilon` | `Float` | `Required` | Native mesh tolerance in stroke units; catalog brushes use 0.25f. |
-| `stabilization` | `Int` | `Required` | Input-model level 0–5; tool constructors validate, catalog lookup clamps. |
+| `stabilization` | `Int` | `Required` | Input-model level 0–6 (6 is the lightest window; see STABILIZATION_STEPS for display order); tool constructors validate, catalog lookup clamps. |
 | `minX` | `Float` | `Required` | Stored lower horizontal mesh bound in page dp. |
 | `minY` | `Float` | `Required` | Stored lower vertical mesh bound in page dp. |
 | `maxX` | `Float` | `Required` | Stored upper horizontal mesh bound in page dp. |
@@ -272,7 +272,7 @@ public fun encodeStroke( stroke: Stroke, id: String, pageId: String, seq: Int, b
 | `pageId` | `String` | `Required` | Identifier of the page owning all supplied rows/targets. |
 | `seq` | `Int` | `Required` | Caller-allocated stroke draw-order sequence; loading sorts by seq then ID. |
 | `brushFamily` | `String` | `Required` | Stored family ID, preserved independently of fallback rendering. |
-| `stabilization` | `Int` | `Required` | Input-model level 0–5; tool constructors validate, catalog lookup clamps. |
+| `stabilization` | `Int` | `Required` | Input-model level 0–6 (6 is the lightest window; see STABILIZATION_STEPS for display order); tool constructors validate, catalog lookup clamps. |
 | `colorFollowsTheme` | `Boolean?` | `Required` | true follows automatic ink; false fixes color; null enables legacy black/white detection. |
 | `createdAt` | `Long` | `Required` | Creation clock in the application's stored timestamp units, normally epoch milliseconds. |
 | `groupId` | `String?` | `null` | Optional logical group ID; grouped ink selects together. |

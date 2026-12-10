@@ -65,10 +65,18 @@ public const val DEFAULT_CALLIGRAPHY_PRESSURE: Int = 3
 ### `ViveBrushes.MAX_STABILIZATION`
 
 ```kotlin
-public const val MAX_STABILIZATION: Int = 5
+public const val MAX_STABILIZATION: Int = InkBrushCatalog.MAX_STABILIZATION
 ```
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L45)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L48)
+
+### `ViveBrushes.STABILIZATION_STEPS`
+
+```kotlin
+public val STABILIZATION_STEPS: List<Int>
+```
+
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L51)
 
 ### `ViveBrushes.BRUSH_VERSION`
 
@@ -76,7 +84,7 @@ public const val MAX_STABILIZATION: Int = 5
 public const val BRUSH_VERSION: Int = 1
 ```
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L48)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L54)
 
 ### `ViveBrushes.EPSILON`
 
@@ -84,7 +92,7 @@ public const val BRUSH_VERSION: Int = 1
 public const val EPSILON: Float = 0.25f
 ```
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L54)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L60)
 
 ### `ViveBrushes.calligraphy`
 
@@ -96,7 +104,7 @@ public fun calligraphy(pressure: Int): String
 | --- | --- | --- | --- |
 | `pressure` | `Int` | `Required` | Measured finite pressure in [0, 1], or null when unavailable; Int brush levels use 0–5. |
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L60)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L66)
 
 ### `ViveBrushes.penFamilyId`
 
@@ -110,7 +118,7 @@ public fun penFamilyId(solidLine: Boolean, fountain: Boolean, pressure: Int): St
 | `fountain` | `Boolean` | `Required` | True selects marker for a solid pen; false selects calligraphy. |
 | `pressure` | `Int` | `Required` | Measured finite pressure in [0, 1], or null when unavailable; Int brush levels use 0–5. |
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L68)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L74)
 
 ### `ViveBrushes.inputModelFor`
 
@@ -120,9 +128,9 @@ public fun inputModelFor(stabilization: Int): BrushFamily.InputModel
 
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `stabilization` | `Int` | `Required` | Input-model level 0–5; tool constructors validate, catalog lookup clamps. |
+| `stabilization` | `Int` | `Required` | Input-model level 0–6 (6 is the lightest window; see STABILIZATION_STEPS for display order); tool constructors validate, catalog lookup clamps. |
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L80)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L87)
 
 ### `ViveBrushes.family`
 
@@ -133,9 +141,9 @@ public fun family(id: String, stabilization: Int): BrushFamily
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `id` | `String` | `Required` | Stored brush family ID; unknown IDs fall back to pressure-pen. |
-| `stabilization` | `Int` | `Required` | Input-model level 0–5; tool constructors validate, catalog lookup clamps. |
+| `stabilization` | `Int` | `Required` | Input-model level 0–6 (6 is the lightest window; see STABILIZATION_STEPS for display order); tool constructors validate, catalog lookup clamps. |
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L99)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L106)
 
 ### `ViveBrushes.brush`
 
@@ -146,11 +154,11 @@ public fun brush(familyId: String, stabilization: Int, colorArgb: Int, size: Flo
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `familyId` | `String` | `Required` | Brush family ID; use ViveBrushes constants or calligraphy(level). |
-| `stabilization` | `Int` | `Required` | Input-model level 0–5; tool constructors validate, catalog lookup clamps. |
+| `stabilization` | `Int` | `Required` | Input-model level 0–6 (6 is the lightest window; see STABILIZATION_STEPS for display order); tool constructors validate, catalog lookup clamps. |
 | `colorArgb` | `Int` | `Required` | 32-bit ARGB including alpha; nullable drawing overrides use the brush color when null. |
 | `size` | `Float` | `Required` | Finite positive brush width in page/stroke units, at least epsilon. |
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L212)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L219)
 
 ### `ViveBrushes.highlighter`
 
@@ -163,7 +171,7 @@ public fun highlighter(colorArgb: Int, size: Float): Brush
 | `colorArgb` | `Int` | `Required` | 32-bit ARGB including alpha; nullable drawing overrides use the brush color when null. |
 | `size` | `Float` | `Required` | Finite positive brush width in page/stroke units, at least epsilon. |
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L224)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L231)
 
 ### `ViveBrushes.eraseMask`
 
@@ -176,7 +184,7 @@ public fun eraseMask(inputs: StrokeInputBatch, sizeDp: Float): Stroke
 | `inputs` | `StrokeInputBatch` | `Required` | Native input batch in page/stroke units, with ordered relative timestamps. |
 | `sizeDp` | `Float` | `Required` | Finite positive brush width or eraser diameter in page dp, at least epsilon. |
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L227)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveBrushes.kt#L234)
 
 ## PenPreset
 
@@ -216,7 +224,7 @@ public data class PenPreset( val kind: PenKind = PenKind.Fountain, val lineType:
 | `colorFollowsTheme` | `Boolean` | `false` | true follows automatic ink; false fixes color; null enables legacy black/white detection. |
 | `thickness` | `Float` | `1.5f` | Brush width in page dp; Float for pens and Int for highlighter settings. |
 | `pressure` | `Int` | `3` | Measured finite pressure in [0, 1], or null when unavailable; Int brush levels use 0–5. |
-| `stabilization` | `Int` | `1` | Input-model level 0–5; tool constructors validate, catalog lookup clamps. |
+| `stabilization` | `Int` | `1` | Input-model level 0–6 (6 is the lightest window; see STABILIZATION_STEPS for display order); tool constructors validate, catalog lookup clamps. |
 | `holdForStraightLine` | `Boolean` | `true` | Application gesture preference, default true; does not change the brush or stored stroke metadata. |
 
 [Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-model/src/commonMain/kotlin/com/vivenotes/byteink/kit/PenPreset.kt#L21)
@@ -339,7 +347,7 @@ Lazy native rebuild of the authored stored row, matching save/reload geometry.
 
 ### `ViveInkTool`
 
-Authoring rejects unknown families and levels outside 0–5. Highlighter requires stabilization = 0 and colorFollowsTheme = false. complete requires the captured brush.
+Authoring rejects unknown families and levels outside 0–6. Highlighter requires stabilization = 0 and colorFollowsTheme = false. complete requires the captured brush.
 
 ```kotlin
 public class ViveInkTool( public val familyId: String = ViveBrushes.MARKER, public val stabilization: Int = 0, public val colorArgb: Int = 0xff202020.toInt(), public val sizeDp: Float = 3f, public val colorFollowsTheme: Boolean? = false, )
@@ -348,7 +356,7 @@ public class ViveInkTool( public val familyId: String = ViveBrushes.MARKER, publ
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `familyId` | `String` | `ViveBrushes.MARKER` | Brush family ID; use ViveBrushes constants or calligraphy(level). |
-| `stabilization` | `Int` | `0` | Input-model level 0–5; tool constructors validate, catalog lookup clamps. |
+| `stabilization` | `Int` | `0` | Input-model level 0–6 (6 is the lightest window; see STABILIZATION_STEPS for display order); tool constructors validate, catalog lookup clamps. |
 | `colorArgb` | `Int` | `0xff202020.toInt()` | 32-bit ARGB including alpha; nullable drawing overrides use the brush color when null. |
 | `sizeDp` | `Float` | `3f` | Finite positive brush width or eraser diameter in page dp, at least epsilon. |
 | `colorFollowsTheme` | `Boolean?` | `false` | true follows automatic ink; false fixes color; null enables legacy black/white detection. |
@@ -361,7 +369,7 @@ public class ViveInkTool( public val familyId: String = ViveBrushes.MARKER, publ
 public val brush: Brush
 ```
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveInkTool.kt#L36)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveInkTool.kt#L38)
 
 ### `ViveInkTool.complete`
 
@@ -378,7 +386,7 @@ public fun complete( stroke: Stroke, id: String, pageId: String, seq: Int, creat
 | `createdAt` | `Long` | `Required` | Creation clock in the application's stored timestamp units, normally epoch milliseconds. |
 | `groupId` | `String?` | `null` | Optional logical group ID; grouped ink selects together. |
 
-[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveInkTool.kt#L39)
+[Source](https://github.com/CrownByte0b/ByteInk/blob/master/byteink-kit/src/main/kotlin/com/vivenotes/byteink/kit/ViveInkTool.kt#L41)
 
 ## InkColors
 

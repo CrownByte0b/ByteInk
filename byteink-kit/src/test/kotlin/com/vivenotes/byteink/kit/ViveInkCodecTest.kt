@@ -123,17 +123,27 @@ class ViveInkCodecTest {
     @Test
     fun stabilizationActuallyReachesTheStroke() {
         val off = wobbleOf(strokeAt(0))
-        val most = wobbleOf(strokeAt(ViveBrushes.MAX_STABILIZATION))
+        val most = wobbleOf(strokeAt(ViveBrushes.STABILIZATION_STEPS.last()))
 
         assertTrue(most < off - 0.2f, "stabilization did nothing: off=$off max=$most")
     }
 
     @Test
     fun theScaleIsMonotonicAndNeverReversesItself() {
-        val wobbles = (0..ViveBrushes.MAX_STABILIZATION).map { wobbleOf(strokeAt(it)) }
+        // In picker order, not level order: level 6 is lighter than level 1.
+        val steps = ViveBrushes.STABILIZATION_STEPS
+        val wobbles = steps.map { wobbleOf(strokeAt(it)) }
         wobbles.zipWithNext().forEachIndexed { index, (lower, higher) ->
-            assertTrue(higher <= lower + 0.01f, "level ${index + 1} is shakier than level $index: $wobbles")
+            assertTrue(higher <= lower + 0.01f,
+                "level ${steps[index + 1]} is shakier than level ${steps[index]}: $steps -> $wobbles")
         }
+    }
+
+    @Test
+    fun thePickerOffersEveryLevelOnceWithFiveMillisecondsFirst() {
+        assertEquals((0..ViveBrushes.MAX_STABILIZATION).toList(), ViveBrushes.STABILIZATION_STEPS.sorted())
+        assertEquals(6, ViveBrushes.STABILIZATION_STEPS[1])
+        assertEquals(BrushFamily.InputModel.SlidingWindowModel(5L, 180), ViveBrushes.inputModelFor(6))
     }
 
     @Test
@@ -148,7 +158,7 @@ class ViveInkCodecTest {
 
     @Test
     fun aStoredStrokeIsRebuiltWithTheLevelItWasDrawnAt() {
-        val level = ViveBrushes.MAX_STABILIZATION
+        val level = ViveBrushes.STABILIZATION_STEPS.last()
         val drawn = Stroke(ViveBrushes.brush(ViveBrushes.MARKER, level, BLACK, 2f), shakyLine())
         val row = encode(drawn, ViveBrushes.MARKER, stabilization = level)
 

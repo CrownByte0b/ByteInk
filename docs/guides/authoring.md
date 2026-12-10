@@ -239,8 +239,9 @@ val highlight = ViveInkTool(
 | Stabilization | Model |
 | --- | --- |
 | `0` | Passthrough |
+| `6` | Sliding window of 5 ms at 180 Hz, the lightest |
 | `1`, `2`, `3`, `4`, `5` | Sliding windows of 20, 40, 60, 90, 120 ms at 180 Hz |
 
-Highlighter uses its pinned stock input model and stores `0` as “not applicable.” `ViveInkTool` validates levels `0..5` and known authoring families; `ViveBrushes` lookup helpers clamp levels and provide legacy fallbacks.
+Highlighter uses its pinned stock input model and stores `0` as “not applicable.” Level 6 came after 1–5 were stored on strokes, so it takes the next number; a picker should offer `ViveBrushes.STABILIZATION_STEPS` (`0, 6, 1, 2, 3, 4, 5`), lightest first, and store the level. ByteInk 0.2.1 and older clamp level 6 to 5 (120 ms). `ViveInkTool` validates levels `0..6` and known authoring families; `ViveBrushes` lookup helpers clamp levels and provide legacy fallbacks.
 
 [Complete input/surface parameters](../reference/authoring.md) · [Complete brush/tool parameters](../reference/brushes.md)

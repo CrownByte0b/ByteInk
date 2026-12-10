@@ -109,7 +109,7 @@ class AndroidCodecApiTest {
             val stroke = Stroke(ViveInkCodec.brushFor(pen), inputs())
             val row = ViveInkCodec.encode(stroke, "page", 0, pen, 1L)
             assertEquals(level, row.stabilization)
-            assertEquals(ViveBrushes.inputModelFor(level.coerceIn(0, 5)), stroke.brush.family.inputModel)
+            assertEquals(ViveBrushes.inputModelFor(level.coerceIn(0, ViveBrushes.MAX_STABILIZATION)), stroke.brush.family.inputModel)
             assertEquals(stroke.brush, assertNotNull(ViveInkCodec.decode(row)).brush)
         }
     }

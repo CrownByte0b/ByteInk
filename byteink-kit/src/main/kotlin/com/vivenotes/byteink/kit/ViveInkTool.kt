@@ -25,7 +25,9 @@ public class ViveInkTool(
 ) {
     init {
         require(familyId in supportedFamilies) { "Unknown authoring brush family: $familyId" }
-        require(stabilization in 0..ViveBrushes.MAX_STABILIZATION) { "Stabilization must be between 0 and 5" }
+        require(stabilization in 0..ViveBrushes.MAX_STABILIZATION) {
+            "Stabilization must be between 0 and ${ViveBrushes.MAX_STABILIZATION}"
+        }
         if (familyId == ViveBrushes.HIGHLIGHTER) {
             require(stabilization == 0) { "Highlighters do not have stabilization" }
             require(colorFollowsTheme == false) { "Highlighter colour must not follow the theme" }

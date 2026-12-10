@@ -104,7 +104,8 @@ kit.load("page", strokes = listOf(row), erases = listOf(erase)).use { page ->
 ```
 
 `InkStyle.forPen` shares Android's solid/dashed/dotted selection, calligraphy levels 0–5 and
-stabilization windows 0/20/40/60/90/120 ms. `InkStyle.forHighlighter(HighlighterSettings())`
+stabilization windows 0/20/40/60/90/120 ms for levels 0–5, plus 5 ms for level 6.
+`InkStyle.forHighlighter(HighlighterSettings())`
 preserves alpha and DISCARD self overlap. Unknown family IDs retain the pressure-pen fallback;
 captured metadata keeps the original ID and unclamped setting values.
 
