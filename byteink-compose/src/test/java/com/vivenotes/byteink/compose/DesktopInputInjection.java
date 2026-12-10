@@ -92,19 +92,28 @@ final class DesktopInputInjection implements AutoCloseable {
             throw new IllegalStateException("ClientToScreen failed");
         int x = point.get(JAVA_INT, 0), y = point.get(JAVA_INT, 4);
         if (phase == 0) {
-            target = composedWindowAt(x, y);
             int dismissed = 0;
-            long deadline = 0;
-            while (root(target) != root(hwnd)) {
-                if (dismissed < 5 && dismissRunnerAccountPrompt(target)) {
+            long deadline = System.nanoTime(), uncoveredSince = deadline;
+            boolean uncovered = false;
+            for (;; LockSupport.parkNanos(50_000_000L)) {
+                target = composedWindowAt(x, y);
+                long now = System.nanoTime();
+                if (root(target) == root(hwnd)) {
+                    // Closing one shell window can be followed by another (the Start menu opened right
+                    // after the account prompt closed), so after a close the target must stay uncovered.
+                    if (!uncovered) uncoveredSince = now;
+                    uncovered = true;
+                    if (dismissed == 0 || now - uncoveredSince >= 3_000_000_000L) break;
+                    continue;
+                }
+                uncovered = false;
+                if (dismissed < 5 && dismissRunnerOverlay(target)) {
                     dismissed++;
-                    deadline = System.nanoTime() + 10_000_000_000L; // Its frame outlives it for a moment.
-                } else if (System.nanoTime() >= deadline) {
+                    deadline = System.nanoTime() + 10_000_000_000L; // The prompt's frame outlives it for a moment.
+                } else if (now - deadline >= 0) {
                     // Pointer input is routed by screen position. Fail clearly when another window would receive it.
                     throw new IllegalStateException("The pen target is covered by " + describe(target));
                 }
-                LockSupport.parkNanos(50_000_000L);
-                target = composedWindowAt(x, y);
             }
         }
         pen(phase, x, y, pressure, tiltX, tiltY);
@@ -117,13 +126,15 @@ final class DesktopInputInjection implements AutoCloseable {
         return api.pointer("WindowFromPoint", (y & 0xffffffffL) << 32 | (x & 0xffffffffL)).address();
     }
     /**
-     * Hosted windows-11-arm images can show this sign-in prompt above even a topmost window, before or
-     * during a job. Closes it on a hosted runner, and returns whether it did; anywhere else, or for any
-     * other window, the covered target stays a failure. The caption belongs to the prompt's own window
-     * (WWAHost's CoreWindow) and to its ApplicationFrameHost frame, not to WWAHost's main window, which it
-     * doesn't have: Process.MainWindowTitle can't find it. Ending WWAHost closes the frame too.
+     * Hosted windows-11-arm images can show a "Microsoft account" sign-in prompt above even a topmost
+     * window, before or during a job, and the Start menu once opened right after that prompt closed.
+     * Closes either on a hosted runner, and returns whether it did; anywhere else, or for any other
+     * window, the covered target stays a failure. Each caption belongs to its app's CoreWindow (the
+     * prompt's also to its ApplicationFrameHost frame), not to a main window, which neither app has:
+     * Process.MainWindowTitle can't find them. Ending the app closes its windows, the prompt's frame
+     * too; Windows starts the Start menu's host again when the menu is next opened.
      */
-    private boolean dismissRunnerAccountPrompt(long hwnd) {
+    private boolean dismissRunnerOverlay(long hwnd) {
         if (!"true".equals(System.getenv("GITHUB_ACTIONS")) || hwnd == 0) return false;
         try (Arena scratch = Arena.ofConfined()) {
             MemorySegment pid = scratch.allocate(JAVA_INT), className = scratch.allocate(512), title = scratch.allocate(512);
@@ -131,10 +142,13 @@ final class DesktopInputInjection implements AutoCloseable {
             api.integer("GetClassNameW", MemorySegment.ofAddress(hwnd), className, 256);
             api.integer("GetWindowTextW", MemorySegment.ofAddress(hwnd), title, 256);
             ProcessHandle owner = ProcessHandle.of(Integer.toUnsignedLong(pid.get(JAVA_INT, 0))).orElse(null);
-            if (owner == null || !"Windows.UI.Core.CoreWindow".equals(className.getString(0, UTF_16LE))
-                    || !"Microsoft account".equals(title.getString(0, UTF_16LE))
-                    || !owner.info().command().orElse("").toLowerCase(Locale.ROOT).endsWith("\\wwahost.exe")) return false;
-            System.out.println("Closing the hosted runner's account prompt, which covers the pen target: " + describe(hwnd));
+            if (owner == null || !"Windows.UI.Core.CoreWindow".equals(className.getString(0, UTF_16LE))) return false;
+            String caption = title.getString(0, UTF_16LE);
+            String program = owner.info().command().orElse("").toLowerCase(Locale.ROOT);
+            String overlay = "Microsoft account".equals(caption) && program.endsWith("\\wwahost.exe") ? "account prompt"
+                    : "Start".equals(caption) && program.endsWith("\\startmenuexperiencehost.exe") ? "Start menu" : null;
+            if (overlay == null) return false;
+            System.out.println("Closing the hosted runner's " + overlay + ", which covers the pen target: " + describe(hwnd));
             if (!owner.destroyForcibly()) return false;
             owner.onExit().get(5, SECONDS);
             return true;

@@ -127,7 +127,10 @@ class NativeLibraryProcessesTest {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60)
         while (!probe.result.isFile && probe.process.isAlive && System.nanoTime() < deadline) Thread.sleep(20)
         assertTrue(probe.result.isFile, "Probe failed or timed out: ${probe.log.readText()}")
-        return probe.result.readText()
+        // On Windows the new name appears while the probe's rename still holds the file open with
+        // delete access. File.readText's FileInputStream doesn't share delete access, so opening it
+        // then fails with a sharing violation; NIO shares it, as the loader itself does.
+        return Files.readString(probe.result.toPath())
     }
 
     private fun finish(probe: Probe) {

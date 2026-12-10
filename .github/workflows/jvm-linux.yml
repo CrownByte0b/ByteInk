@@ -87,6 +87,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
         with:
           cache-provider: basic
+          cache-disabled: true
+      # The Gradle User Home that a successful jvm-* job on the default branch last saved for this
+      # runner OS and architecture; why only those save it is explained at the end of this file.
+      - name: Restore Gradle User Home
+        id: gradle-home
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-home-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+          restore-keys: gradle-home-${{ runner.os }}-${{ runner.arch }}-
       - name: Select Zulu test runtime
         if: matrix.runtime != 'jbr25'
         run: |
@@ -259,3 +271,22 @@ jobs:
             build/wayland-pen/fixture/*.xml
             build/wayland-pen/fixture/*.log
           if-no-files-found: error
+      # Every Gradle job restores the Gradle User Home entry for its runner OS, architecture and
+      # build files, or else the newest entry for the same OS and architecture. Only a jvm-* job
+      # saves one: its build resolves nearly every dependency the other jobs need. It saves only
+      # after it passes, on the default branch, and from one runtime. A job that starts from a
+      # partial entry downloads the rest from Maven Central, and Central throttles heavy traffic
+      # from shared runner addresses with 429 Too Many Requests. setup-gradle's basic cache let the
+      # first job to finish save the one shared entry: that was native-pin's handful of
+      # dependencies, saved even after its build failed.
+      - name: Stop Gradle daemons before saving the cache
+        if: success() && matrix.runtime == 'zulu27' && steps.gradle-home.outputs.cache-hit != 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        run: ./gradlew --stop
+      - name: Save Gradle User Home
+        if: success() && matrix.runtime == 'zulu27' && steps.gradle-home.outputs.cache-hit != 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-home.outputs.cache-primary-key }}
