@@ -77,6 +77,12 @@ tasks.test {
     val reports = layout.buildDirectory.dir("reports/consumer")
     outputs.dir(reports)
     systemProperty("byteink.test.consumerReports", reports.get().asFile.path)
+    // TestKit builds have their own Gradle User Home, fresh in CI, and would download every
+    // dependency again. CI copies its restored dependency cache before Gradle starts and names the
+    // copy here; the builds read it as Gradle's read-only dependency cache (GRADLE_RO_DEP_CACHE).
+    providers.environmentVariable("BYTEINK_TESTKIT_RO_DEP_CACHE").orNull?.let {
+        environment("GRADLE_RO_DEP_CACHE", it)
+    }
     // Publishing always republishes, so there is never an up-to-date result to reuse.
     outputs.upToDateWhen { false }
     outputs.cacheIf { false }
