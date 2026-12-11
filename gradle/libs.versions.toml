@@ -2,8 +2,8 @@
 # JVM bytecode and JDK API level. The ViveNotes desktop app compiles to Java 25 because its native
 # Wayland runtime is JBR 25, and this library matches it. Builds run on the daemon's JDK 27.
 jvmTarget = "25"
-kotlin = "2.4.21"
-composeMultiplatform = "1.12.2"
+kotlin = "2.5.0"
+composeMultiplatform = "1.13.0"
 # AndroidX Ink as Google publishes it. Pinned to the Android app's version and never ahead of it:
 # stored ink has to mean the same on both. The rest of the pin (source and native commits, build
 # toolchain) is in upstream/pins.properties; see upstream/README.md before changing this.
