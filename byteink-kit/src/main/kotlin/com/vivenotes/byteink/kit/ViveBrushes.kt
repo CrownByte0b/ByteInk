@@ -54,10 +54,23 @@ public object ViveBrushes {
     public const val BRUSH_VERSION: Int = 1
 
     /**
-     * Mesh tolerance in page units (dp). Smaller means more triangles for the same stroke; a quarter
-     * of a dp is already finer than a screen shows at any sane zoom.
+     * Mesh tolerance in page units (dp), and the coarsest any catalog brush is built with. Smaller
+     * means more triangles for the same stroke. The highlighter and the eraser mask use it; pens
+     * thinner than 4 dp go below it, see [penEpsilon].
      */
     public const val EPSILON: Float = 0.25f
+
+    /**
+     * A pen's mesh tolerance: a sixteenth of its width, from a sixteenth of the thinnest pen
+     * ([PenPreset.MIN_THICKNESS], so 0.0625) up to [EPSILON] (Android e7a8ddf). The default 1.5 dp pen
+     * gets 0.09375, and 4 dp and wider keep 0.25.
+     *
+     * A flat 0.25 dp is a quarter of the thinnest pen, enough for small loops and round ends to show
+     * flat facets when zoomed in. A sixteenth gives every pen the fidelity a 4 dp pen already had,
+     * relative to its width. The width alone, never the zoom or the screen: the value is stored on the
+     * row and replayed on every device at every zoom. Rows written before keep their own epsilon.
+     */
+    public fun penEpsilon(size: Float): Float = InkBrushCatalog.penEpsilon(size)
 
     /** Stock, and measured to make no difference to smoothing — see [inputModelFor]. */
     private const val STABILIZATION_UPSAMPLING_HZ = 180
@@ -213,15 +226,17 @@ public object ViveBrushes {
     )
 
     /**
-     * A brush for drawing or rebuilding a stroke: the family by id at a stabilization level, a colour
-     * with its alpha, and a size in page units, so a stroke is the same width on the page at any zoom.
+     * A brush for drawing a new stroke: the family by id at a stabilization level, a colour with its
+     * alpha, and a size in page units, so a stroke is the same width on the page at any zoom. A pen's
+     * tolerance follows its width ([penEpsilon]); the highlighter's is [EPSILON]. A stored stroke is
+     * rebuilt with its own recorded epsilon instead ([ViveInkCodec.decode]).
      */
     public fun brush(familyId: String, stabilization: Int, colorArgb: Int, size: Float): Brush =
         Brush.createWithColorIntArgb(
             family = family(familyId, stabilization),
             colorIntArgb = colorArgb,
             size = size,
-            epsilon = EPSILON,
+            epsilon = if (familyId == HIGHLIGHTER) EPSILON else penEpsilon(size),
         )
 
     /**

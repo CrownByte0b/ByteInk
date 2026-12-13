@@ -22,7 +22,7 @@ public data class StoredInkStroke( val id: String, val pageId: String, val seq: 
 | `sizeDp` | `Float` | `Required` | Finite positive brush width or eraser diameter in page dp, at least epsilon. |
 | `colorArgb` | `Int` | `Required` | 32-bit ARGB including alpha; nullable drawing overrides use the brush color when null. |
 | `colorFollowsTheme` | `Boolean?` | `Required` | true follows automatic ink; false fixes color; null enables legacy black/white detection. |
-| `epsilon` | `Float` | `Required` | Native mesh tolerance in stroke units; catalog brushes use 0.25f. |
+| `epsilon` | `Float` | `Required` | Native mesh tolerance in stroke units; pens use penEpsilon(size), the highlighter and eraser 0.25f, and a stored row keeps its own. |
 | `stabilization` | `Int` | `Required` | Input-model level 0–6 (6 is the lightest window; see STABILIZATION_STEPS for display order); tool constructors validate, catalog lookup clamps. |
 | `minX` | `Float` | `Required` | Stored lower horizontal mesh bound in page dp. |
 | `minY` | `Float` | `Required` | Stored lower vertical mesh bound in page dp. |

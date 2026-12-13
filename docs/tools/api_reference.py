@@ -115,7 +115,7 @@ PARAMETERS = {
     "createdAt": "Creation clock in the application's stored timestamp units, normally epoch milliseconds.",
     "now": "Stored creation timestamp in epoch milliseconds; defaults to the current wall clock. Generated UUIDv7 IDs use the actual generation clock independently.",
     "groupId": "Optional logical group ID; grouped ink selects together.",
-    "epsilon": "Native mesh tolerance in stroke units; catalog brushes use 0.25f.",
+    "epsilon": "Native mesh tolerance in stroke units; pens use penEpsilon(size), the highlighter and eraser 0.25f, and a stored row keeps its own.",
     "minX": "Stored lower horizontal mesh bound in page dp.", "minY": "Stored lower vertical mesh bound in page dp.",
     "maxX": "Stored upper horizontal mesh bound in page dp.", "maxY": "Stored upper vertical mesh bound in page dp.",
     "points": "Original encoded bytes; keep unknown or unreadable blobs unchanged.",

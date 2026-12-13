@@ -102,6 +102,42 @@ class AndroidCodecApiTest {
             listOf(row.minX, row.minY, row.maxX, row.maxY))
     }
 
+    /** Android e7a8ddf: a pen's tolerance is a sixteenth of its width, from 0.0625 up to 0.25. */
+    @Test
+    fun aPensMeshToleranceFollowsItsWidthAlone() {
+        fun epsilonOf(thickness: Float) = ViveInkCodec.brushFor(PenPreset(thickness = thickness)).epsilon
+
+        assertEquals(0.0625f, epsilonOf(PenPreset.MIN_THICKNESS))
+        assertEquals(0.09375f, epsilonOf(PenPreset().thickness))
+        assertEquals(0.25f, epsilonOf(4f))
+        assertEquals(0.25f, epsilonOf(PenPreset.MAX_THICKNESS))
+        // Every pen nib and line type, and the desktop's authoring tool, take the same rule.
+        assertEquals(0.09375f, ViveInkCodec.brushFor(PenPreset(kind = PenKind.Calligraphy)).epsilon)
+        assertEquals(0.09375f, ViveInkCodec.brushFor(PenPreset(lineType = LineType.Dashed)).epsilon)
+        assertEquals(0.125f, ViveInkTool(ViveBrushes.PRESSURE_PEN, sizeDp = 2f).brush.epsilon)
+        // Narrower than any preset still stops at the thinnest pen's value.
+        assertEquals(0.0625f, ViveBrushes.penEpsilon(0.5f))
+        // A highlighter band is 6 dp or wider, so 0.25 was never coarse for it.
+        assertEquals(0.25f, ViveInkCodec.brushFor(HighlighterSettings()).epsilon)
+        assertEquals(0.25f, ViveInkTool(ViveBrushes.HIGHLIGHTER, colorArgb = 0x66FFEB3B, sizeDp = 18f,
+            colorFollowsTheme = false).brush.epsilon)
+    }
+
+    /**
+     * A row written before pens scaled their tolerance says 0.25, and comes back at 0.25 rather than
+     * at whatever the pen would choose today; a new row keeps its finer value the same way.
+     */
+    @Test
+    fun aStoredStrokeKeepsTheToleranceItWasDrawnWith() {
+        val pen = PenPreset(thickness = PenPreset.MIN_THICKNESS)
+        val current = ViveInkCodec.brushFor(pen)
+        for (brush in listOf(current, current.copy(epsilon = 0.25f))) {
+            val row = ViveInkCodec.encode(Stroke(brush, inputs()), "page", 0, pen, 1L)
+            assertEquals(brush.epsilon, row.epsilon)
+            assertEquals(brush.epsilon, assertNotNull(ViveInkCodec.decode(row)).brush.epsilon)
+        }
+    }
+
     @Test
     fun stabilizationIsClampedForDrawingAndPreservedInStorage() {
         for (level in listOf(-2, 0, 1, 5, 12)) {
