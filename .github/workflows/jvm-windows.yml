@@ -91,15 +91,32 @@ jobs:
           cache-disabled: true
       # The Gradle User Home that a successful jvm-* job on the default branch last saved for this
       # runner OS and architecture; why only those save it is explained at the end of jvm-linux.yml.
+      # On Windows setup-gradle moves the Gradle User Home to D:\a\.gradle (GRADLE_USER_HOME); with
+      # ~/.gradle the cache was restored where Gradle does not look and nothing was saved.
       - name: Restore Gradle User Home
         id: gradle-home
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+            ${{ env.GRADLE_USER_HOME || '~/.gradle' }}/caches
+            ${{ env.GRADLE_USER_HOME || '~/.gradle' }}/wrapper
           key: gradle-home-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
           restore-keys: gradle-home-${{ runner.os }}-${{ runner.arch }}-
+      # For consumer-tests' TestKit builds; see the same step in jvm-linux.yml. The test JVM gets
+      # the copy's Windows path.
+      - name: Copy the dependency cache for TestKit builds
+        run: |
+          # Without a restored cache, or if copying fails, the TestKit builds download as before.
+          if ! home="$(cygpath -u "${GRADLE_USER_HOME:-$USERPROFILE/.gradle}")" ||
+              [[ ! -d $home/caches/modules-2 ]]; then
+            echo "No restored dependency cache to copy."
+          elif copy="$(cygpath -u "$RUNNER_TEMP")/testkit-ro-dep-cache" && mkdir -p "$copy" &&
+              cp -R "$home/caches/modules-2" "$copy/" &&
+              find "$copy" \( -name '*.lock' -o -name gc.properties \) -delete && value="$(cygpath -w "$copy")"; then
+            echo "BYTEINK_TESTKIT_RO_DEP_CACHE=$value" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Could not copy the dependency cache; TestKit builds will download theirs."
+          fi
       - name: Select Zulu test runtime
         if: matrix.runtime != 'jbr25'
         run: |
@@ -222,6 +239,6 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+            ${{ env.GRADLE_USER_HOME || '~/.gradle' }}/caches
+            ${{ env.GRADLE_USER_HOME || '~/.gradle' }}/wrapper
           key: ${{ steps.gradle-home.outputs.cache-primary-key }}

@@ -9,6 +9,14 @@ public object InkBrushCatalog {
     public const val BRUSH_VERSION: Int = 1
     public const val EPSILON: Float = 0.25f
     public const val MAX_CALLIGRAPHY_PRESSURE: Int = 5
+
+    /**
+     * A pen's mesh tolerance: a sixteenth of its [size], from a sixteenth of the thinnest pen
+     * ([PenPreset.MIN_THICKNESS]) up to [EPSILON] (Android e7a8ddf). The width alone, never the zoom
+     * or the screen: the value is stored on the row and replayed everywhere. Highlighters keep
+     * [EPSILON].
+     */
+    public fun penEpsilon(size: Float): Float = (size / 16f).coerceIn(PenPreset.MIN_THICKNESS / 16f, EPSILON)
     /** The highest stored stabilization level. It is not the strongest — see [STABILIZATION_STEPS]. */
     public const val MAX_STABILIZATION: Int = 6
 
